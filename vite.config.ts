@@ -22,7 +22,7 @@ export default defineConfig({
         display: 'standalone',
         start_url: base,
         scope: base,
-        background_color: '#f5f6f0',
+        background_color: '#ffffff',
         theme_color: '#1f2a12',
         // Atalhos ao segurar o ícone do app no celular.
         shortcuts: [
