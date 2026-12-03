@@ -70,17 +70,6 @@ export function countedIn(range: Range, data: SummaryData, opts: SummaryOpts): A
   return out
 }
 
-/** Orçamento mensal proporcional aos dias de cada mês que o intervalo cobre. */
-export function proratedBudget(monthlyCents: number, range: Range): number {
-  let total = 0
-  for (let m = monthOf(range.from); m <= monthOf(range.to); m = addMonths(m, 1)) {
-    const last = lastDayOfMonth(m)
-    const from = m === monthOf(range.from) ? dayOf(range.from) : 1
-    const to = m === monthOf(range.to) ? dayOf(range.to) : last
-    total += Math.round(monthlyCents * (to - from + 1) / last)
-  }
-  return total
-}
 
 /** Necessidade ou Desejo de um lançamento: escolha do lançamento > item da categoria > categoria > desejo. */
 export function resolveGroup(t: Transaction, cat?: Category): 'necessidade' | 'desejo' {
@@ -102,11 +91,8 @@ export function periodSummary(range: Range, data: SummaryData, opts: SummaryOpts
 
   const cats = data.categories.filter(c => !c.deletedAt)
   const byCategory = cats
-    .filter(c => perCat.has(c.id) || (c.kind === 'despesa' && c.monthlyBudgetCents))
-    .map(c => ({
-      categoryId: c.id, kind: c.kind, spentCents: perCat.get(c.id) ?? 0,
-      ...(c.kind === 'despesa' && c.monthlyBudgetCents ? { budgetCents: proratedBudget(c.monthlyBudgetCents, range) } : {}),
-    }))
+    .filter(c => perCat.has(c.id))
+    .map(c => ({ categoryId: c.id, kind: c.kind, spentCents: perCat.get(c.id) ?? 0 }))
     .sort((a, b) => b.spentCents - a.spentCents)
 
   // 50/30/20: Necessidade x Desejo de cada lançamento (sem classificação = desejo, como na planilha).

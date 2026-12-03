@@ -54,7 +54,7 @@ export function Settings({ go }: { go: (page: 'categorias' | 'recorrentes') => v
 
       <h2>Organização</h2>
       <div className="btns" style={{ marginTop: 0 }}>
-        <button className="btn sec" onClick={() => go('categorias')}>Categorias e orçamento</button>
+        <button className="btn sec" onClick={() => go('categorias')}>Categorias</button>
         <button className="btn sec" onClick={() => go('recorrentes')}>Lançamentos recorrentes</button>
       </div>
 

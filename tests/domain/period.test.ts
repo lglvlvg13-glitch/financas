@@ -29,7 +29,7 @@ test('as 17 variações do método da planilha', () => {
 })
 
 const cats: Category[] = [
-  { id: 'cat-moradia', name: 'Moradia', kind: 'despesa', group: 'necessidade', monthlyBudgetCents: 300000, ...meta },
+  { id: 'cat-moradia', name: 'Moradia', kind: 'despesa', group: 'necessidade', ...meta },
   { id: 'cat-lazer', name: 'Lazer', kind: 'despesa', group: 'desejo', ...meta },
   { id: 'cat-nova', name: 'Nova', kind: 'despesa', ...meta },
   { id: 'cat-sal', name: 'Salário', kind: 'receita', ...meta },
@@ -69,13 +69,6 @@ test('50/30/20: categoria sem grupo conta como desejo; dentro/fora', () => {
   expect(need).toMatchObject({ plannedCents: 500000, realCents: 300000, inside: true })
   expect(want).toMatchObject({ plannedCents: 300000, realCents: 150000, inside: true })
   expect(inv).toMatchObject({ plannedCents: 200000, realCents: 200000, inside: true })
-})
-
-test('orçamento proporcional aos dias do período, cruzando meses', () => {
-  const s = periodSummary({ from: '2026-11-16', to: '2026-12-15' }, data, { today: '2026-11-16' })
-  const mor = s.byCategory.find(c => c.categoryId === 'cat-moradia')!
-  // 15/30 de novembro + 15/31 de dezembro de R$ 3.000
-  expect(mor.budgetCents).toBe(Math.round(300000 * 15 / 30) + Math.round(300000 * 15 / 31))
 })
 
 test('série por dia na semana e por mês no ano', () => {

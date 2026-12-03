@@ -308,7 +308,7 @@ export function TransactionForm({ initial, onClose }: { initial?: Transaction; o
               )
             })}
           </select>
-          <span className="hint">O valor conta no progresso da meta e na área dela no Planejamento.</span>
+          <span className="hint">O valor conta no progresso da meta, no Planejamento.</span>
         </div>
       )}
 

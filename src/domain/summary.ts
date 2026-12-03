@@ -44,12 +44,8 @@ export function monthSummary(month: string, data: SummaryData, profile?: Profile
   }
 
   const byCategory = data.categories
-    .filter(c => !c.deletedAt && c.kind === 'despesa' && (spent.has(c.id) || c.monthlyBudgetCents))
-    .map(c => ({
-      categoryId: c.id,
-      spentCents: spent.get(c.id) ?? 0,
-      ...(c.monthlyBudgetCents ? { budgetCents: c.monthlyBudgetCents } : {}),
-    }))
+    .filter(c => !c.deletedAt && c.kind === 'despesa' && spent.has(c.id))
+    .map(c => ({ categoryId: c.id, spentCents: spent.get(c.id) ?? 0 }))
     .sort((a, b) => b.spentCents - a.spentCents)
 
   return { incomeCents, expenseCents, balanceCents: incomeCents - expenseCents, byCategory, byProfile }

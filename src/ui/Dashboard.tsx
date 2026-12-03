@@ -5,7 +5,6 @@ import { useList, useLive } from './context'
 import { openWithStatus } from './Transactions'
 import { openCardsAt } from './Cards'
 import { invoiceSummary } from '../domain/invoice'
-import { budgetAlerts } from '../domain/alerts'
 import { UpcomingSection } from './Reminders'
 import { CatIcon } from './Icons'
 import type { Page } from './pages'
@@ -171,13 +170,6 @@ export function Dashboard({ go }: { go: (p: Page) => void }) {
             <em>Ver lançamentos</em>
           </button>
         )}
-        {isThisYear && budgetAlerts(data, monthOf(now), now).map(b => (
-          <button key={b.categoryId} className="alert in" onClick={() => go('resumo')}>
-            <b>{b.pct > 100 ? `${b.name} passou do orçamento: ${b.pct}%` : `${b.name} já usou ${b.pct}% do orçamento`}</b>
-            <span className="num">{formatBRL(b.spentCents)} de {formatBRL(b.budgetCents)}</span>
-            <em>Ver no Resumo</em>
-          </button>
-        ))}
         {overdue.length === 0 && <p className="alert ok">Nenhuma conta atrasada.</p>}
       </div>
 

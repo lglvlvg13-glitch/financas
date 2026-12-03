@@ -86,20 +86,18 @@ const SECTIONS: Array<{ id: string; title: string; body: ReactNode }> = [
   {
     id: 'painel', title: '5. Painel e Resumo', body: <>
       <p><b>Painel:</b> o ano de uma vez, avisos de contas atrasadas, próximos vencimentos, gráfico mês a mês e o cartão de Metas.</p>
-      <p><b>Resumo:</b> escolha <b>Dia, Semana, Mês, Trimestre, Semestre, Ano</b> ou <b>Personalizado</b> e ande com as setas ‹ ›. Para guardar ou enviar, <b>Baixar .csv</b> ou <b>Imprimir / PDF</b>.</p>
+      <p><b>Resumo:</b> escolha <b>Dia, Semana, Mês, Trimestre, Semestre, Ano</b> ou <b>Personalizado</b> e ande com as setas ‹ ›. Em <b>Método de orçamento</b>, escolha uma das 17 variações (50/30/20, 70/20/10…) e compare o previsto com o real. Para guardar ou enviar, <b>Baixar .csv</b> ou <b>Imprimir / PDF</b>.</p>
       <Shot name="07-resumo" alt="Aba Resumo com períodos e exportação destacados" caption={<>① Período · ② Baixar .csv e Imprimir / PDF.</>} />
     </>,
   },
   {
     id: 'plano', title: '6. Planejamento e metas', body: <>
-      <p>Em <b>Mais → Planejamento e metas</b>, a renda é dividida em 5 áreas: <b>Generosidade</b> (Dízimos, Ofertas, Doações), <b>Necessidades</b>, <b>Desejos</b> (Física, Mental, Família, Financeira, Social), <b>Poupanças</b> e <b>Investimentos</b>.</p>
+      <p>Em <b>Mais → Planejamento e metas</b>, as metas ficam organizadas em 5 áreas: <b>Generosidade</b> (Dízimos, Ofertas, Doações), <b>Necessidades</b>, <b>Desejos</b> (Física, Mental, Família, Financeira, Social), <b>Poupanças</b> e <b>Investimentos</b>.</p>
       <ol>
-        <li><b>Ajustar %</b> define quanto da renda vai para cada área (a soma precisa dar 100%).</li>
         <li><b>Nova meta</b> (ou <b>+ Meta</b> dentro da área): nome, área, data-limite e, se quiser, valor.</li>
         <li>O prazo se ajusta pela data: <b>curto</b> até 1 ano, <b>médio</b> de 1 a 5, <b>longo</b> acima de 5.</li>
         <li>Meta com valor mostra a barra de progresso. Meta sem valor se marca como concluída no círculo.</li>
       </ol>
-      <Shot name="08-plano" alt="Divisão da renda com Ajustar % destacado" caption={<>① Ajustar %.</>} />
       <Shot name="09-metas" alt="Metas com Nova meta e + Meta destacados" caption={<>① Nova meta · ② + Meta dentro da área.</>} />
       <p className="muted">Para um lançamento contar na meta, escolha-a em <b>Meta (opcional)</b> no formulário.</p>
     </>,

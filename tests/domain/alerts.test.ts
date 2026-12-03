@@ -1,11 +1,11 @@
-import { upcoming, budgetAlerts, toIcs } from '../../src/domain/alerts'
+import { upcoming, toIcs } from '../../src/domain/alerts'
 import type { Card, Category, Transaction } from '../../src/domain/types'
 
 const meta = { updatedAt: 1, updatedBy: 'u1' as const }
 const tx = (o: Partial<Transaction>): Transaction =>
   ({ id: Math.random().toString(), kind: 'despesa', amountCents: 1000, date: '2026-11-18', categoryId: 'cat-ali', profileId: 'u1', accountId: 'a1', ...meta, ...o }) as Transaction
 const card: Card = { id: 'k1', name: 'Nubank', limitCents: 1, closingDay: 28, dueDay: 5, ...meta }
-const cats: Category[] = [{ id: 'cat-ali', name: 'Alimentação', kind: 'despesa', monthlyBudgetCents: 100000, ...meta }]
+const cats: Category[] = [{ id: 'cat-ali', name: 'Alimentação', kind: 'despesa', ...meta }]
 
 test('próximos vencimentos: contas a pagar e faturas, em ordem, só os não pagos dentro do prazo', () => {
   const txs = [
@@ -21,13 +21,6 @@ test('próximos vencimentos: contas a pagar e faturas, em ordem, só os não pag
     ['Salário', '2026-11-20', 500000, 'receber'],
     ['Fatura Nubank', '2026-12-05', 50000, 'pagar'],
   ])
-})
-
-test('alerta quando a categoria passa de 80% do orçamento do mês', () => {
-  const txs = [tx({ amountCents: 85000, date: '2026-11-05' })]
-  expect(budgetAlerts({ transactions: txs, categories: cats, cards: [] }, '2026-11', '2026-11-16'))
-    .toEqual([{ categoryId: 'cat-ali', name: 'Alimentação', spentCents: 85000, budgetCents: 100000, pct: 85 }])
-  expect(budgetAlerts({ transactions: [tx({ amountCents: 70000 })], categories: cats, cards: [] }, '2026-11', '2026-11-16')).toEqual([])
 })
 
 test('arquivo de calendário com lembrete na véspera', () => {
