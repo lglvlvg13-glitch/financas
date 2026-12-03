@@ -1,7 +1,7 @@
 import { screen, within, waitFor } from '@testing-library/react'
 import { setup } from './helpers'
 import { today } from '../../src/domain/dates'
-import { isGoalId, type Goal, type Plan } from '../../src/domain/goals'
+import { isGoalId, type Goal } from '../../src/domain/goals'
 import type { Account, Meta, Transaction } from '../../src/domain/types'
 
 const D = today()
@@ -15,9 +15,11 @@ async function openPlanning(s: Awaited<ReturnType<typeof setup>>) {
 const goals = async (s: Awaited<ReturnType<typeof setup>>) =>
   (await s.repo.list<Meta>('settings')).filter(r => isGoalId(r.id)) as Goal[]
 
-test('mostra as 5 áreas com as subáreas pedidas', async () => {
+test('mostra as 5 áreas com as subáreas pedidas, sem divisão da renda em %', async () => {
   const s = await setup({ ready: true })
   await openPlanning(s)
+  expect(screen.queryByText('Divisão da renda')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Ajustar %' })).toBeNull()
   for (const a of ['Generosidade', 'Necessidades', 'Desejos', 'Poupanças', 'Investimentos'])
     expect(screen.getByRole('region', { name: a })).toBeInTheDocument()
   const gen = within(screen.getByRole('region', { name: 'Generosidade' }))
@@ -50,22 +52,6 @@ test('meta com valor mostra o progresso dos lançamentos ligados', async () => {
   await openPlanning(s)
   const row = await screen.findByRole('listitem', { name: 'Viagem' })
   expect(within(row).getByText(/R\$ 1\.250,00 de R\$ 5\.000,00 \(25%\)/)).toBeInTheDocument()
-})
-
-test('divisão da renda: ajustar as % e só salvar quando somar 100', async () => {
-  const s = await setup({ ready: true })
-  await openPlanning(s)
-  await s.user.click(screen.getByRole('button', { name: 'Ajustar %' }))
-  const dlg = within(screen.getByRole('dialog'))
-  const gen = dlg.getByLabelText('Generosidade')
-  await s.user.clear(gen); await s.user.type(gen, '15')
-  expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled()
-  const des = dlg.getByLabelText('Desejos')
-  await s.user.clear(des); await s.user.type(des, '15')
-  await s.user.click(screen.getByRole('button', { name: 'Salvar' }))
-  await waitFor(async () => expect((await s.repo.get<Plan>('settings', 'plan'))?.pct).toMatchObject({ generosidade: 15, desejos: 15 }))
-  const plano = within(screen.getByRole('region', { name: 'Divisão da renda' }))
-  expect(await plano.findAllByText('(15%)', { selector: 'span' })).toHaveLength(2)
 })
 
 test('lançamento ligado a uma meta (inclusive repetindo todo mês) conta no progresso', async () => {

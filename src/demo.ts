@@ -28,10 +28,6 @@ export async function seedDemo(repo: Repo): Promise<void> {
     const c = await repo.get<Category>('categories', id)
     if (c) await repo.put<Category>('categories', { ...c, name }, 'u1')
   }
-  for (const [id, b] of [['cat-alimentacao', 150000], ['cat-moradia', 230000], ['cat-lazer', 50000], ['cat-servicos', 70000]] as const) {
-    const c = await repo.get<Category>('categories', id)
-    if (c) await repo.put<Category>('categories', { ...c, monthlyBudgetCents: b }, 'u1')
-  }
   await repo.put<Account>('accounts', { id: 'demo-itau', name: 'Itaú', kind: 'corrente', initialBalanceCents: 350000 }, 'u1')
   await repo.put<Account>('accounts', { id: 'demo-pix', name: 'Pix Bruno', kind: 'pix', initialBalanceCents: 80000 }, 'u1')
   const card = await repo.put<Card>('cards', { id: 'demo-nu', name: 'Nubank', limitCents: 800000, closingDay: 28, dueDay: 5 }, 'u1')

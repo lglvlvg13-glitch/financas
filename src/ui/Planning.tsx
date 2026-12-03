@@ -1,16 +1,14 @@
 import { useState } from 'react'
 import { useGoals } from './useGoals'
-import { useApp, useList, useLive } from './context'
-import { Dialog, MonthNav, dateLabel, useMonth } from './common'
+import { useApp, useList } from './context'
+import { Dialog, dateLabel } from './common'
 import { useUndo } from './UndoToast'
-import { useGenerateRange } from './Summary'
 import { Icon } from './Icons'
 import { formatBRL, parseBRL } from '../domain/money'
-import { lastDayOfMonth, today } from '../domain/dates'
-import { AREAS, GENEROSITY_CATEGORY_ID, PLAN_ID, TERMS, areaById, areaPlan, goalId, goalProgress, planPct, termFor,
-  type Area, type Goal, type Plan, type Term } from '../domain/goals'
+import { today } from '../domain/dates'
+import { AREAS, GENEROSITY_CATEGORY_ID, TERMS, areaById, goalId, goalProgress, termFor, type Area, type Goal, type Term } from '../domain/goals'
 import { SAVINGS_EXPENSE_ID } from '../domain/period'
-import type { Card, Category, Transaction } from '../domain/types'
+import type { Category, Transaction } from '../domain/types'
 
 const fullDate = (d: string) => `${dateLabel(d)}/${d.slice(0, 4)}`
 const termName = (t: Term) => TERMS.find(x => x.id === t)!.name
@@ -25,22 +23,14 @@ export function subsFor(area: Area, categories: Category[]): string[] {
 
 export function Planning() {
   const { repo, me } = useApp()
-  const [month, setMonth] = useMonth()
   const [term, setTerm] = useState<Term | 'todos'>('todos')
   const [editing, setEditing] = useState<Goal | { area: Area; sub?: string } | undefined>()
-  const [editPlan, setEditPlan] = useState(false)
   const txs = useList<Transaction>('transactions')
   const categories = useList<Category>('categories') ?? []
-  const cards = useList<Card>('cards') ?? []
-  const plan = useLive(r => r.get<Plan>('settings', PLAN_ID))
   const goals = useGoals()
-  const range = { from: `${month}-01`, to: `${month}-${String(lastDayOfMonth(month)).padStart(2, '0')}` }
-  useGenerateRange(range)
   if (!txs || !goals) return null
 
   const now = today()
-  const pct = planPct(plan)
-  const r = areaPlan(range, { transactions: txs, categories, cards }, { today: now }, pct, goals)
   const shown = goals.filter(g => term === 'todos' || g.term === term)
 
   const toggleDone = (g: Goal) => {
@@ -54,38 +44,9 @@ export function Planning() {
     <div className="plano">
       <h1>Planejamento</h1>
 
-      <section className="panel" aria-label="Divisão da renda">
-        <div className="b-head">
-          <h2 style={{ margin: 0 }}>Divisão da renda</h2>
-          <button className="mini" onClick={() => setEditPlan(true)}>Ajustar %</button>
-        </div>
-        <MonthNav month={month} setMonth={setMonth} />
-        {r.incomeCents === 0
-          ? <p className="muted">Sem entradas neste mês: a divisão compara o que saiu de cada área com a renda, então ainda não há o que comparar.</p>
-          : <p className="muted" style={{ marginTop: 0 }}>Renda do mês: <strong className="num" style={{ color: 'var(--tinta)' }}>{formatBRL(r.incomeCents)}</strong></p>}
-        <ul className="buckets">
-          {r.rows.map(a => {
-            const ratio = a.plannedCents > 0 ? Math.min(100, Math.round(a.realCents * 100 / a.plannedCents)) : (a.realCents > 0 ? 100 : 0)
-            const verdict = r.incomeCents === 0 ? undefined
-              : a.rule === 'teto' ? (a.inside ? 'Dentro do plano' : 'Acima do plano')
-              : (a.inside ? 'Plano cumprido' : 'Abaixo do plano')
-            return (
-              <li key={a.area} aria-label={a.name}>
-                <div className="b-head">
-                  <strong>{a.name} <span className="muted">({a.pct}%)</span></strong>
-                  {verdict && <span className={a.inside ? 'entrada' : 'saida'} style={{ fontWeight: 700 }}>{verdict}</span>}
-                </div>
-                <div className={`bar ${a.area} ${a.inside || r.incomeCents === 0 ? '' : 'over'}`} aria-hidden="true"><span style={{ width: `${ratio}%` }} /></div>
-                <span className="hint num">Planejado {formatBRL(a.plannedCents)} · Realizado {formatBRL(a.realCents)}</span>
-              </li>
-            )
-          })}
-        </ul>
-        {r.totalPct !== 100 && <p className="err">A divisão soma {r.totalPct}%, não 100%.</p>}
-      </section>
 
-      <div className="title-row" style={{ marginTop: 26 }}>
-        <h2 style={{ margin: 0 }}>Metas</h2>
+      <div className="title-row">
+        <p className="muted" style={{ margin: 0 }}>Metas de curto, médio e longo prazo em cada área.</p>
         <button className="btn" onClick={() => setEditing({ area: 'desejos' })}><Icon name="plus" size={18} /> Nova meta</button>
       </div>
       <div className="chips" role="group" aria-label="Filtrar por prazo">
@@ -124,7 +85,6 @@ export function Planning() {
       })}
 
       {editing && <GoalForm initial={editing} categories={categories} onClose={() => setEditing(undefined)} />}
-      {editPlan && <PlanForm pct={pct} onClose={() => setEditPlan(false)} />}
     </div>
   )
 }
@@ -246,36 +206,6 @@ function GoalForm({ initial, categories, onClose }: { initial: Goal | { area: Ar
       <div className="btns">
         <button className="btn" onClick={() => void save()}>Salvar</button>
         {existing && <button className="btn perigo" onClick={() => void remove()}>Excluir</button>}
-        <button className="btn sec" onClick={onClose}>Cancelar</button>
-      </div>
-    </Dialog>
-  )
-}
-
-function PlanForm({ pct, onClose }: { pct: Record<Area, number>; onClose: () => void }) {
-  const { repo, me } = useApp()
-  const [vals, setVals] = useState<Record<Area, string>>(() =>
-    Object.fromEntries(AREAS.map(a => [a.id, String(pct[a.id])])) as Record<Area, string>)
-  const nums = Object.fromEntries(AREAS.map(a => [a.id, Number(vals[a.id].replace(',', '.'))])) as Record<Area, number>
-  const valid = AREAS.every(a => Number.isFinite(nums[a.id]) && nums[a.id] >= 0 && nums[a.id] <= 100)
-  const total = Math.round(AREAS.reduce((s, a) => s + (Number.isFinite(nums[a.id]) ? nums[a.id] : 0), 0) * 100) / 100
-  const ok = valid && total === 100
-  const save = async () => {
-    await repo.put<Plan>('settings', { id: PLAN_ID, pct: nums }, me)
-    onClose()
-  }
-  return (
-    <Dialog title="Divisão da renda" onClose={onClose}>
-      <p className="muted" style={{ marginTop: 0 }}>Quanto da renda de cada mês vai para cada área. A soma precisa dar 100%.</p>
-      {AREAS.map(a => (
-        <div className="field pct-row" key={a.id}>
-          <label htmlFor={`p-${a.id}`}>{a.name}</label>
-          <span className="pct-input"><input id={`p-${a.id}`} inputMode="decimal" value={vals[a.id]} onChange={e => setVals({ ...vals, [a.id]: e.target.value })} /> %</span>
-        </div>
-      ))}
-      <p className={ok ? 'entrada' : 'err'} style={{ fontWeight: 700 }}>Total: {valid ? total : '—'}%{ok ? '' : ' (precisa somar 100%)'}</p>
-      <div className="btns">
-        <button className="btn" disabled={!ok} onClick={() => void save()}>Salvar</button>
         <button className="btn sec" onClick={onClose}>Cancelar</button>
       </div>
     </Dialog>

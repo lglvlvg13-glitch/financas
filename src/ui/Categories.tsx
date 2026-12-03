@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useApp, useList } from './context'
 import { Confirm, Dialog, plural } from './common'
 import { useUndo } from './UndoToast'
-import { formatBRL, parseBRL } from '../domain/money'
 import type { Category } from '../domain/types'
 
 export function Categories() {
@@ -17,9 +16,8 @@ export function Categories() {
           <li key={c.id}>
             <button className="row" onClick={() => setEditing(c)}>
               <strong>{c.name}</strong>
-              <span className="val num muted">{c.monthlyBudgetCents ? formatBRL(c.monthlyBudgetCents) : ''}</span>
               <span className="sub">{c.system ? 'Usada pelo app nos pagamentos de fatura'
-                : [kind === 'despesa' ? (c.group === 'necessidade' ? 'Necessidade' : 'Desejo') : '', c.monthlyBudgetCents ? 'orçamento mensal' : ''].filter(Boolean).join(', ') || ' '}</span>
+                : kind === 'despesa' ? (c.group === 'necessidade' ? 'Necessidade' : 'Desejo') : ' '}</span>
             </button>
           </li>
         ))}
@@ -30,7 +28,7 @@ export function Categories() {
 
   return (
     <>
-      <h1>Categorias e orçamento</h1>
+      <h1>Categorias</h1>
       <p className="muted">O orçamento mensal aparece no Resumo, proporcional ao período escolhido. Necessidade ou Desejo define em que parte do método 50/30/20 a despesa entra.</p>
       {section('despesa', 'Despesas')}
       {section('receita', 'Receitas')}
@@ -63,7 +61,6 @@ function CategoryForm({ initial, kind, others, onClose }: {
     if (!name || items.some(x => x.name.toLowerCase() === name.toLowerCase())) return
     setItems([...items, { name, group }]); setNewItem('')
   }
-  const [budget, setBudget] = useState(initial?.monthlyBudgetCents ? formatBRL(initial.monthlyBudgetCents).replace('R$ ', '') : '')
   const [error, setError] = useState<string>()
   const [linked, setLinked] = useState<number>()
   const targets = others.filter(c => c.kind === kind && c.id !== initial?.id && !c.system)
@@ -71,16 +68,14 @@ function CategoryForm({ initial, kind, others, onClose }: {
 
   const save = async () => {
     if (!name.trim()) return setError('Dê um nome para a categoria.')
-    const cents = budget.trim() ? parseBRL(budget) : undefined
-    if (cents === null) return setError('Orçamento inválido.')
     const rec: Partial<Category> = { ...initial, name: name.trim(), kind }
     if (kind === 'despesa') {
       rec.group = group
       if (items.length) rec.items = items
       else delete rec.items
     } else { delete rec.group; delete rec.items }
-    if (cents) rec.monthlyBudgetCents = cents
-    else delete rec.monthlyBudgetCents
+    // Orçamento por categoria saiu do app: o planejamento é pelo método.
+    delete (rec as { monthlyBudgetCents?: number }).monthlyBudgetCents
     await repo.put<Category>('categories', rec as Category, me)
     onClose()
   }
@@ -127,12 +122,6 @@ function CategoryForm({ initial, kind, others, onClose }: {
               onKeyDown={e => { if (e.key === 'Enter') addItem() }} />
             <button className="mini" onClick={addItem}>Adicionar item</button>
           </div>
-        </div>
-      )}
-      {kind === 'despesa' && !initial?.system && (
-        <div className="field">
-          <label htmlFor="cat-orc">Orçamento mensal (R$, opcional)</label>
-          <input id="cat-orc" inputMode="decimal" value={budget} onChange={e => setBudget(e.target.value)} placeholder="Sem limite" />
         </div>
       )}
       {error && <p className="err saida" role="alert">{error}</p>}

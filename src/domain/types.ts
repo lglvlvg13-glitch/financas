@@ -25,7 +25,6 @@ export interface Category extends Meta {
   group?: 'necessidade' | 'desejo'
   /** Itens da categoria (ex.: Supermercado, Restaurantes), cada um com sua classificação no 50/30/20. */
   items?: Array<{ name: string; group: 'necessidade' | 'desejo' }>
-  monthlyBudgetCents?: number
   system?: boolean
 }
 

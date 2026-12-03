@@ -242,9 +242,7 @@ export function Summary({ go }: { go: (p: 'lancamentos' | 'cartoes') => void }) 
           <h2>Gastos por categoria</h2>
           <ul className="list">
             {s.byCategory.filter(c => c.kind === 'despesa').map(c => {
-              const over = c.budgetCents !== undefined && c.spentCents > c.budgetCents
-              const near = !over && c.budgetCents !== undefined && c.spentCents >= c.budgetCents * 0.8
-              const pct = c.budgetCents ? Math.min(100, (c.spentCents / c.budgetCents) * 100) : 0
+              const share = s.expenseCents > 0 ? Math.round(c.spentCents * 100 / s.expenseCents) : 0
               const name = catName(c.categoryId)
               const k = cmp.byCategory.get(c.categoryId)
               const va = k?.vsAveragePct !== undefined && Math.abs(k.vsAveragePct) >= 15 ? Math.round(k.vsAveragePct) : undefined
@@ -256,14 +254,8 @@ export function Summary({ go }: { go: (p: 'lancamentos' | 'cartoes') => void }) 
                   {va !== undefined && (
                     <div className={`trend ${va > 0 ? 'up' : 'down'}`}>{`${Math.abs(va)}% ${va > 0 ? 'acima' : 'abaixo'} da média dos últimos ${Math.min(6, cmp.periodsInAverage)} ${plural}`}</div>
                   )}
-                  {c.budgetCents !== undefined && (
-                    <>
-                      <div className={`bar ${over ? 'over' : near ? 'near' : ''}`} aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
-                      <div className={`num ${over ? 'saida' : near ? 'aviso-txt' : 'muted'}`} style={{ fontSize: 13, marginTop: 4 }}>
-                        {over ? `Acima do orçamento em ${formatBRL(c.spentCents - c.budgetCents)}` : `${near ? `${Math.round(pct)}% usado — ` : ''}Restam ${formatBRL(c.budgetCents - c.spentCents)} de ${formatBRL(c.budgetCents)}`}
-                      </div>
-                    </>
-                  )}
+                  <div className="bar" aria-hidden="true"><span style={{ width: `${share}%` }} /></div>
+                  <div className="num muted" style={{ fontSize: 13, marginTop: 4 }}>{share}% das saídas do período</div>
                   </div>
                 </li>
               )

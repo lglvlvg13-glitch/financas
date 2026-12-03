@@ -1,8 +1,7 @@
-import { addDays, proratedBudget, type SummaryData } from './period'
-import { addMonths, lastDayOfMonth, monthOf } from './dates'
+import { addDays, type SummaryData } from './period'
+import { addMonths, monthOf } from './dates'
 import { dueDateFor, invoiceSummary } from './invoice'
 import { formatBRL } from './money'
-import { competenceDate } from './status'
 
 export interface Due { id: string; label: string; date: string; cents: number; kind: 'pagar' | 'receber'; overdue?: boolean }
 
@@ -28,24 +27,6 @@ export function upcoming(data: SummaryData, today: string, days = 7): Due[] {
   return out.sort((a, b) => a.date.localeCompare(b.date) || b.cents - a.cents)
 }
 
-export interface BudgetAlert { categoryId: string; name: string; spentCents: number; budgetCents: number; pct: number }
-
-/** Categorias que já usaram 80% ou mais do orçamento do mês (conta tudo, pago ou previsto). */
-export function budgetAlerts(data: SummaryData, month: string, _today: string, threshold = 80): BudgetAlert[] {
-  const range = { from: `${month}-01`, to: `${month}-${String(lastDayOfMonth(month)).padStart(2, '0')}` }
-  const out: BudgetAlert[] = []
-  for (const c of data.categories) {
-    if (c.deletedAt || c.kind !== 'despesa' || !c.monthlyBudgetCents) continue
-    const spent = data.transactions
-      .filter(t => !t.deletedAt && !t.cardPayment && t.kind === 'despesa' && t.categoryId === c.id)
-      .filter(t => { const d = competenceDate(t); return d >= range.from && d <= range.to })
-      .reduce((s, t) => s + t.amountCents, 0)
-    const budget = proratedBudget(c.monthlyBudgetCents, range)
-    const pct = Math.round((spent / budget) * 100)
-    if (pct >= threshold) out.push({ categoryId: c.id, name: c.name, spentCents: spent, budgetCents: budget, pct })
-  }
-  return out.sort((a, b) => b.pct - a.pct)
-}
 
 /** Arquivo .ics para adicionar os vencimentos ao calendário do celular, com lembrete às 9h da véspera. */
 export function toIcs(items: Due[]): string {

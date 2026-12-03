@@ -74,15 +74,15 @@ test('variação do método fica salva e muda o previsto', async () => {
   expect(within(need).getByText(/Previsto R\$ 5\.600,00/)).toBeInTheDocument()
 })
 
-test('categoria acima do orçamento fica destacada', async () => {
+test('gastos por categoria mostram só o valor gasto, sem orçamento', async () => {
   const s = await setup({ ready: true })
   const cat = await s.repo.get<Category>('categories', 'cat-alimentacao')
-  await s.repo.put<Category>('categories', { ...cat!, monthlyBudgetCents: 100000 }, 'u1')
+  await s.repo.put<Category>('categories', { ...cat!, monthlyBudgetCents: 100000 } as Category, 'u1')
   await seed(s.repo)
   await openResumo(s)
   await s.user.click(await screen.findByRole('button', { name: 'Mês' }))
   const row = await screen.findByRole('listitem', { name: 'Alimentação' })
-  expect(await within(row).findByText('Acima do orçamento em R$ 200,00')).toBeInTheDocument()
+  expect(within(row).queryByText(/orçamento|Restam/)).toBeNull()
 })
 
 test('baixar planilha gera um arquivo .csv', async () => {

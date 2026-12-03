@@ -13,7 +13,7 @@ const rec = (over: Partial<Recurrence> = {}): Recurrence => ({
 })
 
 const cats: Category[] = [
-  { id: 'cat-outros', name: 'Outros', kind: 'despesa', updatedAt: 1, updatedBy: 'u1', monthlyBudgetCents: 50000 },
+  { id: 'cat-outros', name: 'Outros', kind: 'despesa', updatedAt: 1, updatedBy: 'u1' },
   { id: 'cat-salario', name: 'Salário', kind: 'receita', updatedAt: 1, updatedBy: 'u1' },
 ]
 const acc: Account = { id: 'a1', name: 'Conta', kind: 'corrente', initialBalanceCents: 100000, updatedAt: 1, updatedBy: 'u1' }
@@ -68,11 +68,6 @@ test('resumo por perfil', () => {
   expect(all.incomeCents).toBe(9000)
   expect(all.balanceCents).toBe(4000)
   expect(monthSummary('2026-11', data, 'u2').expenseCents).toBe(2000)
-})
-
-test('orçamento por categoria', () => {
-  const s = monthSummary('2026-11', { transactions: [tx({ amountCents: 60000 })], categories: cats, accounts: [acc] })
-  expect(s.byCategory).toContainEqual({ categoryId: 'cat-outros', spentCents: 60000, budgetCents: 50000 })
 })
 
 test('saldo da conta', () => {

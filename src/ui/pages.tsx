@@ -15,7 +15,7 @@ export type Page = 'planejamento' | 'manual' | 'importar' | 'resumo' | 'lancamen
 
 function More({ go }: { go: (p: Page) => void }) {
   const items: Array<[Page, string, string, IconName]> = [
-    ['planejamento', 'Planejamento e metas', 'Divisão da renda e metas de curto, médio e longo prazo', 'alvo'],
+    ['planejamento', 'Planejamento e metas', 'Metas de curto, médio e longo prazo por área', 'alvo'],
     ['manual', 'Manual de uso', 'Passo a passo com fotos de cada tela', 'ajuda'],
     ['contas', 'Contas', 'Saldos das contas, poupança e Pix', 'conta'],
     ['relatorio', 'Relatório do ano', 'Cada categoria mês a mês, como na planilha', 'relatorio'],

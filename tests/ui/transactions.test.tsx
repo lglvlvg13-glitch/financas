@@ -167,8 +167,10 @@ test('categoria do sistema não pode ser excluída', async () => {
   const s = await setup({ ready: true })
   await s.user.click(await screen.findByRole('button', { name: 'Mais' }))
   await s.user.click(await screen.findByRole('button', { name: 'Ajustes' }))
-  await s.user.click(await screen.findByRole('button', { name: 'Categorias e orçamento' }))
+  await s.user.click(await screen.findByRole('button', { name: 'Categorias' }))
   await s.user.click(await screen.findByRole('button', { name: /Pagamento de fatura/ }))
   const dlg = await screen.findByRole('dialog')
   expect(within(dlg).queryByRole('button', { name: 'Excluir' })).toBeNull()
+  // Sem orçamento mensal por categoria: o planejamento é feito pelo método.
+  expect(within(dlg).queryByLabelText(/Orçamento/)).toBeNull()
 })

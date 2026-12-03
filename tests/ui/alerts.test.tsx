@@ -6,17 +6,19 @@ import type { Account, Category, Transaction } from '../../src/domain/types'
 
 const D = today()
 
-test('Painel mostra próximos vencimentos e alerta de orçamento a 80%', async () => {
+test('Painel mostra próximos vencimentos e não fala mais em orçamento por categoria', async () => {
   const s = await setup({ ready: true })
   await s.repo.put<Account>('accounts', { id: 'a1', name: 'Itaú', kind: 'corrente', initialBalanceCents: 0 }, 'u1')
   const cat = await s.repo.get<Category>('categories', 'cat-alimentacao')
-  await s.repo.put<Category>('categories', { ...cat!, monthlyBudgetCents: 100000 }, 'u1')
+  await s.repo.put<Category>('categories', { ...cat!, monthlyBudgetCents: 100000 } as Category, 'u1')
   await s.repo.put<Transaction>('transactions', { kind: 'despesa', amountCents: 90000, date: `${monthOf(D)}-01`, categoryId: 'cat-alimentacao', profileId: 'u1', accountId: 'a1' }, 'u1')
   await s.repo.put<Transaction>('transactions', { kind: 'despesa', amountCents: 28740, date: addDays(D, 2), categoryId: 'cat-servicos', profileId: 'u1', accountId: 'a1', pending: true, note: 'Energia' }, 'u1')
   const next = await screen.findByRole('region', { name: 'Próximos vencimentos' })
   expect(await within(next).findByText('Energia')).toBeInTheDocument()
   expect(within(next).getByText('R$ 287,40')).toBeInTheDocument()
-  expect(await screen.findByText(/Alimentação já usou 90% do orçamento/)).toBeInTheDocument()
+  // Orçamento salvo numa versão antiga é ignorado.
+  await new Promise(r => setTimeout(r, 200))
+  expect(screen.queryByText(/orçamento/i)).toBeNull()
 })
 
 test('vencimentos viram notificação ao abrir, uma vez por dia', async () => {
